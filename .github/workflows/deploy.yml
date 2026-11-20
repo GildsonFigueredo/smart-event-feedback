@@ -1,0 +1,116 @@
+##############################################################
+# CI/CD – GitHub Actions
+# Deploy automático: build → push → Cloud Run
+##############################################################
+name: CI/CD – Smart Event Feedback
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+  REGION:     us-central1
+  SERVICE:    feedback-api
+  IMAGE:      gcr.io/${{ secrets.GCP_PROJECT_ID }}/feedback-api
+
+jobs:
+  # ── 1. Testes unitários ──────────────────────────────
+  test:
+    name: Testes
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20", cache: "npm", cache-dependency-path: backend/package-lock.json }
+      - run: npm ci
+      - run: npm test
+
+  # ── 2. Build & Push da imagem Docker ────────────────
+  build:
+    name: Build & Push
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Autenticar no GCP
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account:            ${{ secrets.WIF_SA_EMAIL }}
+
+      - name: Configurar Docker p/ GCR
+        run: gcloud auth configure-docker gcr.io --quiet
+
+      - name: Build & Push
+        run: |
+          docker build -t $IMAGE:$GITHUB_SHA -t $IMAGE:latest ./backend
+          docker push $IMAGE:$GITHUB_SHA
+          docker push $IMAGE:latest
+
+  # ── 3. Deploy no Cloud Run ──────────────────────────
+  deploy:
+    name: Deploy Cloud Run
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account:            ${{ secrets.WIF_SA_EMAIL }}
+
+      - name: Deploy
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ env.SERVICE }}
+          region:  ${{ env.REGION }}
+          image:   ${{ env.IMAGE }}:${{ github.sha }}
+
+  # ── 4. Deploy do Front-end no Storage ───────────────
+  deploy-frontend:
+    name: Deploy Frontend
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account:            ${{ secrets.WIF_SA_EMAIL }}
+
+      - name: Substituir API_URL no app.js
+        run: |
+          API_URL=$(gcloud run services describe feedback-api --region us-central1 --format "value(status.url)")
+          sed -i "s|https://SEU-CLOUD-RUN.run.app|${API_URL}|g" frontend/app.js
+
+      - name: Upload para Cloud Storage
+        uses: google-github-actions/upload-cloud-storage@v2
+        with:
+          path:        frontend
+          destination: ${{ secrets.FRONTEND_BUCKET }}
+          glob:        "**"
+
+      - name: Invalidar cache CDN
+        run: |
+          gcloud compute url-maps invalidate-cdn-cache feedback-frontend-lb \
+            --path "/*" --async

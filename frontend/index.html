@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Event Feedback</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <span class="logo">🎤</span>
+    <div>
+      <h1>Smart Event Feedback</h1>
+      <p>Avalie as palestras em tempo real</p>
+    </div>
+    <div class="live-badge" id="liveBadge">● LIVE</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ── Formulário ── -->
+  <section class="card" id="formCard">
+    <h2>✍️ Enviar Avaliação</h2>
+
+    <form id="feedbackForm" novalidate>
+
+      <div class="field-group">
+        <label for="participant">Seu nome</label>
+        <input type="text" id="participant" placeholder="Ex.: Maria Silva" required maxlength="80" />
+        <span class="field-error" id="err-participant"></span>
+      </div>
+
+      <div class="field-group">
+        <label for="lecture">Palestra</label>
+        <select id="lecture" required>
+          <option value="">Selecione uma palestra…</option>
+          <!-- populado via JS -->
+        </select>
+        <span class="field-error" id="err-lecture"></span>
+      </div>
+
+      <div class="field-group">
+        <label>Nota</label>
+        <div class="star-row" id="starRow" role="group" aria-label="Nota de 1 a 5">
+          <button type="button" class="star" data-value="1" aria-label="1 estrela">★</button>
+          <button type="button" class="star" data-value="2" aria-label="2 estrelas">★</button>
+          <button type="button" class="star" data-value="3" aria-label="3 estrelas">★</button>
+          <button type="button" class="star" data-value="4" aria-label="4 estrelas">★</button>
+          <button type="button" class="star" data-value="5" aria-label="5 estrelas">★</button>
+        </div>
+        <input type="hidden" id="score" />
+        <span class="field-error" id="err-score"></span>
+      </div>
+
+      <div class="field-group">
+        <label for="comment">Comentário <span class="optional">(opcional)</span></label>
+        <textarea id="comment" rows="3" placeholder="Deixe um comentário…" maxlength="500"></textarea>
+        <span class="char-count" id="charCount">0 / 500</span>
+      </div>
+
+      <button type="submit" id="submitBtn">
+        <span class="btn-text">Enviar Avaliação</span>
+        <span class="btn-spinner hidden" aria-hidden="true">⏳</span>
+      </button>
+
+      <p id="message" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- ── Ranking ── -->
+  <section class="card">
+    <div class="ranking-header">
+      <h2>🏆 Ranking das Palestras</h2>
+      <button class="refresh-btn" id="refreshBtn" title="Atualizar">↻</button>
+    </div>
+    <div id="ranking" class="ranking-list">
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Powered by <strong>Google Cloud</strong> · Cloud Run · Cloud SQL · Cloud CDN</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

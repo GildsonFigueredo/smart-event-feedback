@@ -1,0 +1,5 @@
+# Copie para terraform.tfvars e preencha os valores reais
+project_id  = "meu-projeto-gcp"
+region      = "us-central1"
+db_password = "SENHA_SEGURA_AQUI"
+api_image   = "gcr.io/meu-projeto-gcp/feedback-api:latest"
