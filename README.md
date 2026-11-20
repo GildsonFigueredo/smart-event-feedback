@@ -1,6 +1,6 @@
 # 🎤 Smart Event Feedback
 
-Sistema web para avaliação de palestras em tempo real.  
+Sistema web de teste para avaliação de palestras em tempo real.  
 Visitantes de eventos, feiras e conferências avaliam apresentações via formulário web; os resultados aparecem em um ranking ao vivo atualizado a cada 30 segundos.
 
 ---
