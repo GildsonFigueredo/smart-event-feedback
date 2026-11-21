@@ -3,7 +3,7 @@
  * Conecta-se à API REST no Cloud Run.
  */
 
-const API_URL = window.ENV_API_URL || "https://SEU-CLOUD-RUN.run.app";
+const API_URL = window.ENV_API_URL || "/api";
 
 /* ── Referências DOM ── */
 const form       = document.getElementById("feedbackForm");

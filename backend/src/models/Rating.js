@@ -20,7 +20,7 @@ const Rating = sequelize.define("Rating", {
     validate:  { notEmpty: true }
   },
   score: {
-    type:      DataTypes.TINYINT,
+    type:      DataTypes.SMALLINT,
     allowNull: false,
     validate:  { min: 1, max: 5 }
   },
