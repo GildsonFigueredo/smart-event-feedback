@@ -2,7 +2,7 @@
 FROM node:20-alpine AS builder
 
 WORKDIR /app
-COPY package*.json ./
+COPY backend/package*.json ./
 RUN npm ci --omit=dev
 
 # ── Runtime stage ─────────────────────────────────────
