@@ -14,8 +14,8 @@ RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 WORKDIR /app
 
 COPY --from=builder /app/node_modules ./node_modules
-COPY src ./src
-COPY package.json ./
+COPY backend/src ./src
+COPY backend/package*.json ./
 
 USER appuser
 
